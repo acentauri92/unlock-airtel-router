@@ -216,6 +216,12 @@ ENCRYPTION_PASSWORD = "EwhJaD44DfprDOs7OXx9jzAtLg5PKtD8"
 DEFAULT_ROUTER_IP = "192.168.1.1"
 DEFAULT_USERNAME = "admin"
 
+def prompt_password(prompt="Router password: "):
+    try:
+        return getpass.getpass(prompt, echo_char="*")
+    except TypeError:
+        return getpass.getpass(prompt)
+
 def get_router_credentials(require_password=True):
     """Read .env and prompt for any missing router details"""
     env_file = Path(__file__).resolve().with_name(".env")
@@ -241,7 +247,7 @@ def get_router_credentials(require_password=True):
             values[key] = input(f"{label} [{default}]: ").strip() or default
             changed = True
     if require_password and not values.get("PASSWORD"):
-        values["PASSWORD"] = getpass.getpass("Router password: ", echo_char="*")
+        values["PASSWORD"] = prompt_password()
         if not values["PASSWORD"]:
             raise SystemExit("Password is required")
         changed = True
